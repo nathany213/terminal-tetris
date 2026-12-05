@@ -1,55 +1,118 @@
 //config
 let boardWidth = 10;
 let boardHeight = 20;
+let ghostBlock = true;
 
+
+const emptySquare = [
+    "     ",
+    "     "
+]
+
+const occupiedSquare = [
+    "|‾‾‾|",
+    "|___|"
+]
+/*
+const blueBg = "\x1b[44m";
+
+const colours = [
+    cyanBg,
+    yellowBg,
+    purpleBg,
+    blueBg,
+    orangeBg,
+    redBg,
+    greenBg,
+];
+*/
 //setup
 let gameInProgress = false;
 let holdingPiece = false;
 let board = [];
-let currentPieceMatrix = [];
-//pieces
+let boardToRender = [];
+let formattedBoard = [];
+let renderedBoard = "";
 
 //0 is empty
 //1 is occupied by falling block
 //2 is occupied by falling block (pivot point)
 //-1 is occupied by set block
 
-let iPiece = [
+const iPiece = [
     [0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0],
     [1, 1, 2, 1, 0],
     [0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0]
 ];
-let oPiece = [
+const oPiece = [
     [1, 1], 
     [1, 1]
 ];
-let tPiece = [
+const tPiece = [
     [0, 1, 0],
     [1, 2, 1],
     [0, 0, 0]
 ];
-let jPiece = [
+const jPiece = [
     [1, 0, 0],
     [1, 2, 1],
     [0, 0, 0]
 ];
-let lPiece = [
+const lPiece = [
     [0, 0, 1],
     [1, 2, 1],
     [0, 0, 0]
 ];
-let zPiece = [
+const zPiece = [
     [1, 1, 0],
     [0, 2, 1],
     [0, 0, 0]
 ];
-let sPiece = [
+const sPiece = [
     [0, 1, 1],
     [1, 2, 0],
     [0, 0, 0]
 ];
+
+const pieceArrays = [
+    iPiece, //-1
+    oPiece, //-2
+    tPiece, //-3
+    jPiece, //-4
+    lPiece, //-5
+    zPiece, //-6
+    sPiece  //-7
+];
+const pieces = [
+    "iPiece", //-1
+    "oPiece", //-2
+    "tPiece", //-3
+    "jPiece", //-4
+    "lPiece", //-5
+    "zPiece", //-6
+    "sPiece"  //-7
+];
+
+
+const wallKicks = [
+    [0, 1],
+    [0, -1],
+    [-1, 0],
+    [-1, 1],
+    [-1, -1]
+]
+
+let activePiece = {
+    piece: "tPiece",
+    pieceArray: [
+        [0, 1, 0],
+        [1, 2, 1],
+        [0, 0, 0]],
+    row: 0,
+    col: 5
+};
 
 //funcs
 function findIn2DArray(item, array) {
@@ -83,7 +146,7 @@ function convertTo2D(index, rows, cols) {
 }
 
 
-function resetBoard(board) {
+function resetBoard() {
     board = [];
     let temp = [];
     for (let i = 0; i < boardWidth; i++) {
@@ -94,13 +157,21 @@ function resetBoard(board) {
     }
 }
 
-function solidifyAllPieces(board) {
-    for (let row = 0; row < board.length; row++) {
-        for (let col = 0; col < board[row].length; col++) {
-            if (board[row][col] == 1 || board[row][col] ==2 ) {
-                board[row][col] = -1;
-            }
-        }
+
+function resetActivePiece(board) {
+    let randPiece = Math.floor(Math.random() * pieces.length);
+    let newPiece = pieces[randPiece];
+    let newPieceArray = pieceArrays[randPiece];
+    let newRow = 0;
+    let newCol = boardWidth / 2 - Math.ceil(newPieceArray[0].length / 2);
+    if (canPlacePiece(newPieceArray, newRow, newCol, board)) {
+        activePiece.pieceArray = newPieceArray;
+        activePiece.piece = newPiece
+        activePiece.row = newRow;
+        activePiece.col = newCol;
+    } else {
+        gameInProgress = false;
+        return;
     }
 }
 
@@ -110,17 +181,19 @@ function solidifyAllPieces(board) {
 //2 0 0 0 0
 //3 0 0 0 0
 
-function rotatePiece(piece, pieceRow, pieceCol, rotation, board) {
+function rotatePiece(rotation, board) {
     //rotation +1 = clockwise 
     //-1 = anticlockwise
 
-    let finalRowOffset = 0;
-    let finalColOffset = 0;
+    let piece = activePiece.pieceArray;
+    let pieceRow = activePiece.row;
+    let pieceCol = activePiece.col;
 
     const rows = piece.length;
     const cols = piece[0].length;
     const pivotIndex = findIn2DArray(2, piece);
     if (pivotIndex == -1) {
+        //if no pivot
         return piece;
     }
     let result = convertTo2D(pivotIndex, rows, cols);
@@ -153,21 +226,40 @@ function rotatePiece(piece, pieceRow, pieceCol, rotation, board) {
                     newCol = pivotCol - dRow;
                 } else {
                     console.log("invalie rotation input");
-                    return;
+                    return piece;
                 }
 
-
-                if (dRow === 0 && dCol === 0) {
-                    rotatedPiece[newRow][newCol] = 2;
+                if (newRow >= 0 && newRow < rows && newCol >= 0 && newCol < cols) {
+                    //
+                    if (dRow === 0 && dCol === 0) {
+                        rotatedPiece[newRow][newCol] = 2;
+                    } else {
+                        rotatedPiece[newRow][newCol] = 1;
+                    }
                 } else {
-                    rotatedPiece[newRow][newCol] = 1;
+                    return piece;
                 }
             }
         }
     }
+    let foundWorkingKick = false;
     if (!canPlacePiece(rotatedPiece, pieceRow, pieceCol, board)) {
-        return piece;
+        for (let kick = 0; kick < wallKicks.length; kick++) {
+            if (canPlacePiece(rotatedPiece, pieceRow + wallKicks[kick][0], pieceCol + wallKicks[kick][1], board)) {
+                foundWorkingKick = true;
+                pieceRow += wallKicks[kick][0];
+                pieceCol += wallKicks[kick][1];
+
+                break;
+            }
+        }
+        if (!foundWorkingKick) {
+            return piece;
+        }
     }
+    activePiece.pieceArray = rotatedPiece;
+    activePiece.row = pieceRow;
+    activePiece.col = pieceCol;
     return rotatedPiece;
 }
 
@@ -194,42 +286,122 @@ function canPlacePiece(piece, pieceRow, pieceCol, board) {
     return true;
 }
 
-function moveActivePiecesDown(board) {
-    const rows = board.length;
-    const cols = board[0].length;
-    let count = 0;
-    let piecesToMove = [];
-    for (let row = 0; row < board.length; row++) {
-        for (let col = 0; col < board[row].length; col++) {
-            if (count > 4) continue;
-            part = board[row][col];
-            if (part == 1 || part == 2) {
-                pieceIndex = row*cols+col;
-                piecesToMove.push(pieceIndex);
-                count++;
+function moveActivePiece(board, direction) {
+    let nextRow = activePiece.row + (direction === 0 ? 1 : 0);
+    let nextCol = activePiece.col + direction;
+    if (canPlacePiece(activePiece.pieceArray, nextRow, nextCol, board)) {
+        //update piece pos cuz its valid
+        activePiece.row = nextRow;
+        activePiece.col = nextCol;
+    } else {
+        if (direction === 0) {
+            //piece landed
+            for (let row = 0; row < activePiece.pieceArray.length; row++) {
+                for (let col = 0; col < activePiece.pieceArray[row].length; col++) {
+                    if (activePiece.pieceArray[row][col] !== 0) {
+                        board[activePiece.row + row][activePiece.col + col] = -(pieces.indexOf(activePiece.piece) + 1);
+                    }
+                }
             }
-        }
-    }
-    
-    for (let part = piecesToMove.length - 1; part >= 0; part--) {
-        const pieceIndex = piecesToMove[part];
-        let result = convertTo2D(pieceIndex, rows, cols)
-        const pieceRow = result.row;
-        const pieceCol = result.col;
-        if (pieceRow + 1 >= rows || board[pieceRow + 1][pieceCol] !== 0) {
-            solidifyAllPieces(board);
-            return
-        }
-        if (board[pieceRow][pieceCol] == 1) {
-            board[pieceRow][pieceCol] = 0;
-            board[pieceRow + 1][pieceCol] = 1;
-        } else {
-            board[pieceRow][pieceCol] = 0;
-            board[pieceRow + 1][pieceCol] = 2;
+            clearFullRows(board);
+            resetActivePiece(board);
         }
     }
 }
 
-resetBoard(board);
-console.log("Clockwise:", rotatePiece(tPiece, 0, 0, 1, board));
-console.log("Anticlockwise:", rotatePiece(tPiece, 0, 0, -1, board)); 
+
+
+function clearFullRows(board) {
+    let rowsToClear = [];
+    let count = 0;
+    for (let row = 0; row < board.length; row++) {
+        count = 0;
+        for (let col = 0; col < board[row].length; col++) {
+            if (board[row][col] === 0) break;
+            count++;
+        }
+        if (count === board[row].length) {
+            rowsToClear.push(row);
+        }
+    }
+
+    const newEmptyRow = [];
+    for (let col = 0; col < board[0].length; col++) {
+        newEmptyRow.push(0);
+    }
+    for (let row = rowsToClear.length -1; row >= 0; row--) {
+        board.splice(rowsToClear[row], 1);
+        board.unshift([...newEmptyRow]);
+        //unshift adds from index 0 
+        //and push adds to end
+    }
+}
+
+function createBoardToRender () {
+    boardToRender = board.map((row) => [...row]);
+    for (let pieceRow = 0; pieceRow < activePiece.pieceArray.length; pieceRow++) {
+        for (let pieceCol = 0; pieceCol < activePiece.pieceArray[pieceRow].length; pieceCol++) {
+            if (activePiece.pieceArray[pieceRow][pieceCol] !== 0) {
+                let targetRow = pieceRow + activePiece.row;
+                let targetCol = pieceCol + activePiece.col;
+                if (targetRow >= 0 &&
+                    targetRow <= boardToRender.length - 1 &&
+                    targetCol >= 0 &&
+                    targetCol <= boardToRender[0].length - 1
+                ) {
+                    boardToRender[pieceRow + activePiece.row][pieceCol + activePiece.col] = activePiece.pieceArray[pieceRow][pieceCol];
+                }
+            }
+        }
+    }
+}
+
+function renderBoard(boardToRender) {
+    formattedBoard = [];
+    renderedBoard = "";
+    let formattedRow = [];
+    let temp = [];
+    for (let row = 0; row < boardToRender.length; row++) {
+        formattedBoard.push([]);
+        //create all rows
+        for (let col = 0; col < boardToRender[row].length; col++) {
+            let currentPart = boardToRender[row][col]
+            if (currentPart === 0) {
+                formattedBoard[row].push(emptySquare);
+            } else if (currentPart < 0) {
+                formattedBoard[row].push(occupiedSquare);    
+            } else if (currentPart === 1 || currentPart === 2) {
+                formattedBoard[row].push(occupiedSquare);
+            }
+        }
+    }
+    for (let row = 0; row < formattedBoard.length; row++) {
+        for (let part = 0; part < formattedBoard[row][0].length; part++) {
+            formattedRow = [];
+            for (let col = 0; col < formattedBoard[row].length; col++) {
+                formattedRow.push(formattedBoard[row][col][part]);
+            }
+            temp.push(formattedRow.join(""));
+        }
+    }
+    renderedBoard = temp.join("\n");
+    console.log(renderedBoard);
+    /* what its meant to look like
+    [full array
+        [row
+            ["",""], ["",""], ["",""]
+        ]
+        [row
+            ["",""], ["",""], ["",""], 
+        ]
+        [row
+            ["",""], ["",""], ["",""], 
+        ]
+    ]*/
+    
+}
+
+
+resetBoard();
+createBoardToRender();
+renderBoard(boardToRender);
