@@ -1,8 +1,10 @@
 //config
-let boardWidth = 10;
-let boardHeight = 20;
+let boardWidth = 5;//10;
+let boardHeight = 5;//20;
 let ghostBlock = true;
 
+
+let terminalTxt = document.getElementById("terminalTxt");
 
 const emptySquare = [
     "     ",
@@ -385,7 +387,7 @@ function renderBoard(boardToRender) {
         }
     }
     renderedBoard = temp.join("\n");
-    console.log(renderedBoard);
+    terminalTxt.innerText = renderedBoard;
     /* what its meant to look like
     [full array
         [row
@@ -402,6 +404,66 @@ function renderBoard(boardToRender) {
 }
 
 
-resetBoard();
-createBoardToRender();
-renderBoard(boardToRender);
+function hardDropActivePiece() {
+    let rowOffset = 0;
+    while (canPlacePiece(activePiece.pieceArray, activePiece.row + rowOffset, activePiece.col, board)) {
+        rowOffset++;
+    }
+    rowOffset--;
+    activePiece.row += rowOffset;
+    moveActivePiece(board, 0); //to lock it
+}
+
+function gameLoop() {
+    moveActivePiece(board, 0);
+    createBoardToRender();
+    renderBoard(boardToRender);
+}
+function startTakeInputs() {
+    document.addEventListener("keydown", (e) => {
+        if (gameInProgress) {
+            let validKeyPressed = true;
+            switch (e.key) {
+                case "ArrowLeft":
+                case "a":
+                case "A":
+                    moveActivePiece(board, -1);
+                    break;
+                case "ArrowRight":
+                case "d":
+                case "D":
+                    moveActivePiece(board, 1);
+                    break;
+                case "ArrowDown":
+                case "s":
+                case "S":
+                    moveActivePiece(board, 0);
+                    break;
+                case "ArrowUp":
+                case "w":
+                case "W":
+                    rotatePiece(1, board);
+                    break;
+                case " ": 
+                    hardDropActivePiece();
+                    break;
+                default:
+                    validKeyPressed = false;
+                    break;
+            }
+            if (validKeyPressed) {
+                createBoardToRender();
+                renderBoard(boardToRender);
+            }
+        }   
+    })
+}
+function startGame() {
+    resetBoard();
+    gameInProgress = true;
+    resetActivePiece(board);
+    setInterval(gameLoop, 1000);
+    startTakeInputs();
+}
+
+startGame();
