@@ -319,7 +319,9 @@ function clearFullRows(board) {
         if (!board[row].includes(0)) {
             rowsToClear.push(row);
         }
+        console.log(board[row]);
     }
+    console.log(rowsToClear);
     const newEmptyRow = [];
     for (let col = 0; col < board[0].length; col++) {
         newEmptyRow.push(0);
