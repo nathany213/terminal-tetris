@@ -5,6 +5,7 @@ let ghostBlock = true;
 
 
 let terminalTxt = document.getElementById("terminalTxt");
+let gameInterval = null;
 
 const emptySquare = [
     "     ",
@@ -491,7 +492,7 @@ function startGame() {
     resetActivePiece(board);
     createBoardToRender();
     renderBoard(boardToRender);
-    const gameInterval = setInterval(gameLoop, 1000);
+    gameInterval = setInterval(gameLoop, 1000);
     startTakeInputs();
 }
 
