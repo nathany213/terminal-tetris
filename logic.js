@@ -328,6 +328,8 @@ function clearFullRows(board) {
     }
     for (let row = rowsToClear.length -1; row >= 0; row--) {
         board.splice(rowsToClear[row], 1);
+    }
+    for (let i = 0; i < rowsToClear.length; i++) {
         board.unshift([...newEmptyRow]);
         //unshift adds from index 0 
         //and push adds to end
@@ -433,6 +435,9 @@ function gameLoop() {
     createBoardToRender();
     renderBoard(boardToRender);
     //console.log("gameloop happened")
+    if (!gameInProgress) {
+        clearInterval(gameLoop);
+    }
 }
 function startTakeInputs() {
     document.addEventListener("keydown", (e) => {
@@ -486,7 +491,7 @@ function startGame() {
     resetActivePiece(board);
     createBoardToRender();
     renderBoard(boardToRender);
-    setInterval(gameLoop, 1000);
+    const gameLoop = setInterval(gameLoop, 1000);
     startTakeInputs();
 }
 
