@@ -418,6 +418,7 @@ function gameLoop() {
     moveActivePiece(board, 0);
     createBoardToRender();
     renderBoard(boardToRender);
+    console.log("gameloop happened")
 }
 function startTakeInputs() {
     document.addEventListener("keydown", (e) => {
@@ -454,6 +455,7 @@ function startTakeInputs() {
             if (validKeyPressed) {
                 createBoardToRender();
                 renderBoard(boardToRender);
+                console.log("tookinput")
             }
         }   
     })
