@@ -119,7 +119,7 @@ let activePiece = {
 //funcs
 function findIn2DArray(item, array) {
     if (!array) {
-        console.log("no valid array inputted");
+        //console.log("no valid array inputted");
         return;
     }
 
@@ -154,7 +154,7 @@ function resetBoard() {
     for (let i = 0; i < boardWidth; i++) {
         temp.push(0);
     }
-    for (let i = 0; i < boardHeight; i++) {
+    for (let i = 0; i < boardHeight; i++) { 
         board.push([...temp]);
     }
 }
@@ -227,7 +227,7 @@ function rotatePiece(rotation, board) {
                     newRow =  pivotRow + dCol;
                     newCol = pivotCol - dRow;
                 } else {
-                    console.log("invalie rotation input");
+                    //console.log("invalie rotation input");
                     return piece;
                 }
 
@@ -317,16 +317,10 @@ function clearFullRows(board) {
     let rowsToClear = [];
     let count = 0;
     for (let row = 0; row < board.length; row++) {
-        count = 0;
-        for (let col = 0; col < board[row].length; col++) {
-            if (board[row][col] === 0) break;
-            count++;
-        }
-        if (count === board[row].length) {
+        if (!board[row].includes(0)) {
             rowsToClear.push(row);
         }
     }
-
     const newEmptyRow = [];
     for (let col = 0; col < board[0].length; col++) {
         newEmptyRow.push(0);
@@ -418,11 +412,12 @@ function gameLoop() {
     moveActivePiece(board, 0);
     createBoardToRender();
     renderBoard(boardToRender);
-    console.log("gameloop happened")
+    //console.log("gameloop happened")
 }
 function startTakeInputs() {
     document.addEventListener("keydown", (e) => {
         if (gameInProgress) {
+            e.preventDefault();
             let validKeyPressed = true;
             switch (e.key) {
                 case "ArrowLeft":
@@ -455,13 +450,13 @@ function startTakeInputs() {
             if (validKeyPressed) {
                 createBoardToRender();
                 renderBoard(boardToRender);
-                console.log("tookinput")
+                //console.log("tookinput")
             }
         }   
     })
 }
 function startGame() {
-    console.log("game started")
+    //console.log("game started")
     resetBoard();
     gameInProgress = true;
     resetActivePiece(board);
