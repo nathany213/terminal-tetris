@@ -15,19 +15,18 @@ const occupiedSquare = [
     "|‾‾‾|",
     "|___|"
 ]
-/*
-const blueBg = "\x1b[44m";
 
+let colour = "cyan";
 const colours = [
-    cyanBg,
-    yellowBg,
-    purpleBg,
-    blueBg,
-    orangeBg,
-    redBg,
-    greenBg,
+    "cyan",
+    "yellow",
+    "mediumpurple",
+    "dodgerblue",
+    "orange",
+    "tomato",
+    "limegreen",
 ];
-*/
+
 //setup
 let gameInProgress = false;
 let holdingPiece = false;
@@ -365,9 +364,19 @@ function renderBoard(boardToRender) {
             if (currentPart === 0) {
                 formattedBoard[row].push(emptySquare);
             } else if (currentPart < 0) {
-                formattedBoard[row].push(occupiedSquare);    
+                colour = colours[-currentPart - 1];
+                let colouredPart = [];
+                for (let i = 0; i < occupiedSquare.length; i++) {
+                    colouredPart.push(`<span style="color: ${colour};">${occupiedSquare[i]}</span>`);
+                }
+                formattedBoard[row].push(colouredPart);    
             } else if (currentPart === 1 || currentPart === 2) {
-                formattedBoard[row].push(occupiedSquare);
+                colour = colours[pieces.indexOf(activePiece.piece)];
+                let colouredPart = [];
+                for (let i = 0; i < occupiedSquare.length; i++) {
+                    colouredPart.push(`<span style="color: ${colour};">${occupiedSquare[i]}</span>`);
+                }
+                formattedBoard[row].push(colouredPart);    
             }
         }
     }
@@ -383,14 +392,14 @@ function renderBoard(boardToRender) {
         }
     }
     formattedRow = ["╚"];
-    for (let col = 0; col < (formattedBoard[0].length-2)*occupiedSquare[0].length; col++) {
+    for (let col = 0; col < (formattedBoard[0].length)*emptySquare[0].length; col++) {
         formattedRow.push("═");
     }
     formattedRow.push("╝");
     temp.push(formattedRow.join(""));
 
     renderedBoard = temp.join("\n");
-    terminalTxt.innerText = renderedBoard;
+    terminalTxt.innerHTML = renderedBoard;
     /* what its meant to look like
     [full array
         [row
