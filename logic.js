@@ -436,7 +436,7 @@ function gameLoop() {
     renderBoard(boardToRender);
     //console.log("gameloop happened")
     if (!gameInProgress) {
-        clearInterval(gameLoop);
+        clearInterval(gameInterval);
     }
 }
 function startTakeInputs() {
@@ -491,7 +491,7 @@ function startGame() {
     resetActivePiece(board);
     createBoardToRender();
     renderBoard(boardToRender);
-    const gameLoop = setInterval(gameLoop, 1000);
+    const gameInterval = setInterval(gameLoop, 1000);
     startTakeInputs();
 }
 
