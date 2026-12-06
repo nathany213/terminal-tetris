@@ -383,7 +383,7 @@ function renderBoard(boardToRender) {
         }
     }
     formattedRow = ["╚"];
-    for (let col = 0; col < formattedBoard[0].length-2; col++) {
+    for (let col = 0; col < (formattedBoard[0].length-2)*occupiedSquare[0].length; col++) {
         formattedRow.push("═");
     }
     formattedRow.push("╝");
