@@ -1,6 +1,6 @@
 //config
-let boardWidth = 5;//10;
-let boardHeight = 5;//20;
+let boardWidth = 10;
+let boardHeight = 20;
 let ghostBlock = true;
 
 
@@ -461,6 +461,7 @@ function startTakeInputs() {
     })
 }
 function startGame() {
+    console.log("game started")
     resetBoard();
     gameInProgress = true;
     resetActivePiece(board);
