@@ -165,7 +165,7 @@ function resetActivePiece(board) {
     let newPiece = pieces[randPiece];
     let newPieceArray = pieceArrays[randPiece];
     let newRow = 0;
-    let newCol = boardWidth / 2 - Math.ceil(newPieceArray[0].length / 2);
+    let newCol = Math.ceil(boardWidth / 2 - newPieceArray[0].length / 2);
     if (canPlacePiece(newPieceArray, newRow, newCol, board)) {
         activePiece.pieceArray = newPieceArray;
         activePiece.piece = newPiece
@@ -462,6 +462,8 @@ function startGame() {
     resetBoard();
     gameInProgress = true;
     resetActivePiece(board);
+    createBoardToRender();
+    renderBoard(boardToRender);
     setInterval(gameLoop, 1000);
     startTakeInputs();
 }
