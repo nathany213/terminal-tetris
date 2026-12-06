@@ -374,12 +374,21 @@ function renderBoard(boardToRender) {
     for (let row = 0; row < formattedBoard.length; row++) {
         for (let part = 0; part < formattedBoard[row][0].length; part++) {
             formattedRow = [];
+            formattedRow.push("║");
             for (let col = 0; col < formattedBoard[row].length; col++) {
                 formattedRow.push(formattedBoard[row][col][part]);
             }
+            formattedRow.push("║");
             temp.push(formattedRow.join(""));
         }
     }
+    formattedRow = ["╚"];
+    for (let col = 0; col < formattedBoard[row].length-2; col++) {
+        formattedRow.push("═");
+    }
+    formattedRow.push("╝");
+    temp.push(formattedRow.join(""));
+
     renderedBoard = temp.join("\n");
     terminalTxt.innerText = renderedBoard;
     /* what its meant to look like
@@ -417,30 +426,34 @@ function gameLoop() {
 function startTakeInputs() {
     document.addEventListener("keydown", (e) => {
         if (gameInProgress) {
-            e.preventDefault();
             let validKeyPressed = true;
             switch (e.key) {
                 case "ArrowLeft":
                 case "a":
                 case "A":
+                    e.preventDefault();
                     moveActivePiece(board, -1);
                     break;
                 case "ArrowRight":
                 case "d":
                 case "D":
+                    e.preventDefault();
                     moveActivePiece(board, 1);
                     break;
                 case "ArrowDown":
                 case "s":
                 case "S":
+                    e.preventDefault();
                     moveActivePiece(board, 0);
                     break;
                 case "ArrowUp":
                 case "w":
                 case "W":
+                    e.preventDefault();
                     rotatePiece(1, board);
                     break;
                 case " ": 
+                    e.preventDefault();
                     hardDropActivePiece();
                     break;
                 default:
