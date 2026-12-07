@@ -2,9 +2,10 @@
 let boardWidth = 10;
 let boardHeight = 20;
 let ghostBlock = true;
-
+let nextPieceUIWidth = 5;
 
 let terminalTxt = document.getElementById("terminalTxt");
+let extrasTxt = document.getElementById("extrasTxt");
 let gameInterval = null;
 
 const emptySquare = [
@@ -31,6 +32,8 @@ const colours = [
 //setup
 let gameInProgress = false;
 let holdingPiece = false;
+let futurePieces = [];
+let futurePiecesShown = 4;
 let board = [];
 let boardToRender = [];
 let formattedBoard = [];
@@ -150,6 +153,7 @@ function convertTo2D(index, rows, cols) {
 
 function resetBoard() {
     board = [];
+    futurePieces = [];
     let temp = [];
     for (let i = 0; i < boardWidth; i++) {
         temp.push(0);
@@ -157,13 +161,20 @@ function resetBoard() {
     for (let i = 0; i < boardHeight; i++) { 
         board.push([...temp]);
     }
+    for (let i = 0; i < futurePiecesShown; i++) {
+        let randPiece = Math.floor(Math.random() * pieces.length);
+        futurePieces.push(pieceArrays[randPiece]);
+    }
 }
 
 
 function resetActivePiece(board) {
+    futurePieces.splice(0, 1);
     let randPiece = Math.floor(Math.random() * pieces.length);
-    let newPiece = pieces[randPiece];
-    let newPieceArray = pieceArrays[randPiece];
+    futurePieces.push(pieceArrays[randPiece]);
+
+    let newPieceArray = futurePieces[0];
+    let newPiece = pieces[pieceArrays.indexOf(newPieceArray)];
     let newRow = 0;
     let newCol = Math.ceil(boardWidth / 2 - newPieceArray[0].length / 2);
     if (canPlacePiece(newPieceArray, newRow, newCol, board)) {
@@ -420,6 +431,62 @@ function renderBoard(boardToRender) {
     
 }
 
+function renderExtras() {
+    let formattedExtras = [];
+    let renderedExtras = [];
+    let temp = [];
+
+    let formattedRow = ["╔"];
+    for (let col = 0; col < (nextPieceUIWidth)*emptySquare[0].length; col++) {
+        formattedRow.push("═");
+    }
+    formattedRow.push("╗");
+    temp.push(formattedRow.join(""));
+    
+
+    for (let futurePiecesIndex = 0; futurePiecesIndex < futurePieces.length; futurePiecesIndex++) {
+        for (let row = 0; row < futurePieces[futurePiecesIndex].length; row++) {
+            let tempRow = [];
+            for (let col = 0; col < futurePieces[futurePiecesIndex][row].length; col++) {
+                let currentPart = futurePieces[futurePiecesIndex][row][col];
+                if (currentPart === 0) {
+                    tempRow.push(emptySquare);
+                } else if (currentPart === 1 || currentPart === 2) {
+                    let piece = futurePieces[futurePiecesIndex];
+                    let colour = colours[pieceArrays.indexOf(piece)];
+                    let colouredPart = [];
+                    for (let i = 0; i < occupiedSquare.length; i++) {
+                        colouredPart.push(`<span style="color: ${colour};">${occupiedSquare[i]}</span>`);
+                    }
+                    tempRow.push(colouredPart);
+                }
+            }
+            formattedExtras.push(tempRow);
+        }
+    }
+    for (let row = 0; row < formattedExtras.length; row++) {
+        for (let part = 0; part < formattedExtras[row][0].length; part++) {
+            formattedRow = [];
+            formattedRow.push("║");
+            for (let col = 0; col < formattedExtras[row].length; col++) {
+                formattedRow.push(formattedExtras[row][col][part]);
+            }
+            formattedRow.push("║");
+            temp.push(formattedRow.join(""));
+        }
+    }
+
+    formattedRow = ["╚"];
+    for (let col = 0; col < (nextPieceUIWidth)*emptySquare[0].length; col++) {
+        formattedRow.push("═");
+    }
+    formattedRow.push("╝");
+    temp.push(formattedRow.join(""));
+
+    renderedExtras = temp.join("\n");
+    extrasTxt.innerHTML = renderedExtras;
+}
+
 
 function hardDropActivePiece() {
     let rowOffset = 0;
@@ -435,6 +502,7 @@ function gameLoop() {
     moveActivePiece(board, 0);
     createBoardToRender();
     renderBoard(boardToRender);
+    renderExtras();
     //console.log("gameloop happened")
     if (!gameInProgress) {
         clearInterval(gameInterval);
@@ -480,6 +548,7 @@ function startTakeInputs() {
             if (validKeyPressed) {
                 createBoardToRender();
                 renderBoard(boardToRender);
+                renderExtras();
                 //console.log("tookinput")
             }
         }   
@@ -492,6 +561,7 @@ function startGame() {
     resetActivePiece(board);
     createBoardToRender();
     renderBoard(boardToRender);
+    renderExtras();
     gameInterval = setInterval(gameLoop, 1000);
     startTakeInputs();
 }
