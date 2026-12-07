@@ -433,7 +433,7 @@ function renderBoard(boardToRender) {
 
 function renderExtras() {
     let formattedExtras = [];
-    let renderedExtras = [];
+    let renderedExtras = "";
     let temp = [];
 
     let formattedRow = ["╔"];
@@ -448,17 +448,19 @@ function renderExtras() {
         for (let row = 0; row < futurePieces[futurePiecesIndex].length; row++) {
             let tempRow = [];
             for (let col = 0; col < futurePieces[futurePiecesIndex][row].length; col++) {
-                let currentPart = futurePieces[futurePiecesIndex][row][col];
-                if (currentPart === 0) {
-                    tempRow.push(emptySquare);
-                } else if (currentPart === 1 || currentPart === 2) {
-                    let piece = futurePieces[futurePiecesIndex];
-                    let colour = colours[pieceArrays.indexOf(piece)];
-                    let colouredPart = [];
-                    for (let i = 0; i < occupiedSquare.length; i++) {
-                        colouredPart.push(`<span style="color: ${colour};">${occupiedSquare[i]}</span>`);
+                if (col < futurePieces[futurePiecesIndex][row].length) {
+                    let currentPart = futurePieces[futurePiecesIndex][row][col];
+                    if (currentPart === 0) {
+                        tempRow.push(emptySquare);
+                    } else if (currentPart === 1 || currentPart === 2) {
+                        let piece = futurePieces[futurePiecesIndex];
+                        let colour = colours[pieceArrays.indexOf(piece)];
+                        let colouredPart = [];
+                        for (let i = 0; i < occupiedSquare.length; i++) {
+                            colouredPart.push(`<span style="color: ${colour};">${occupiedSquare[i]}</span>`);
+                        }
+                        tempRow.push(colouredPart);
                     }
-                    tempRow.push(colouredPart);
                 }
             }
             formattedExtras.push(tempRow);
