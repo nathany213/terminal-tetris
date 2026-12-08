@@ -4,6 +4,7 @@
         <meta charset="UTF-8">
         <style>
             body {
+                font-family: monospace;
                 background-color: black;
                 color: white;
                 font-size: 16px;
@@ -20,7 +21,10 @@
                 padding: 0;
                 background-color: black;
                 height: 16px;
-                width: 50px;
+                width: 500px;
+            }
+            #consolePromptTxt {
+                margin-right: 6px;
             }
         </style>
     </head>
@@ -32,7 +36,7 @@
         <div id="logTxt"></div>
         <div>
             <p id="consolePromptTxt"></p>
-            <input type="text" id="consoleInput">
+            <input type="text" placeholder="type help to list commands" id="consoleInput">
         </div>
     </body>
 
