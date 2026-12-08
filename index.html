@@ -6,10 +6,18 @@
             body {
                 background-color: black;
                 color: white;
+                font-size: 16px;
             }
             div {
                 display: flex;
                 flex-direction: row;
+                margin: 0;
+                padding: 0;
+            }
+            input {
+                border: none;
+                margin: 0;
+                padding: 0;
             }
         </style>
     </head>
@@ -17,6 +25,11 @@
         <div>
             <p id="terminalTxt" style="font-family: monospace; white-space: pre;"></p>
             <p id="extrasTxt" style="font-family: monospace; white-space: pre;"></p>
+        </div>
+        <div id="logTxt"></div>
+        <div>
+            <p id="consolePromptTxt"></p>
+            <input type="text" id="consoleInput">
         </div>
     </body>
 

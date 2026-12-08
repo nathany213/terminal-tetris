@@ -3,9 +3,14 @@ let boardWidth = 10;
 let boardHeight = 20;
 let ghostBlock = true;
 let nextPieceUIWidth = 5;
+let consolePrompt = "nathany100/terminal-tetris> ";
 
 let terminalTxt = document.getElementById("terminalTxt");
 let extrasTxt = document.getElementById("extrasTxt");
+let consoleInput = document.getElementById("consoleInput");
+let consoleLog = document.getElementById("logTxt");
+let consolePromptTxt = document.getElementById("consolePromptTxt");
+consolePromptTxt.textContent = consolePrompt;
 let gameInterval = null;
 
 const emptySquare = [
@@ -182,7 +187,7 @@ function resetActivePiece(board) {
         activePiece.row = newRow;
         activePiece.col = newCol;
     } else {
-        gameInProgress = false;
+        endGame();
         return;
     }
 }
@@ -535,8 +540,15 @@ function startTakeInputs() {
                 case "ArrowUp":
                 case "w":
                 case "W":
+                case "x":
+                case "X":
                     e.preventDefault();
                     rotatePiece(1, board);
+                    break;
+                case "z":
+                case "Z":
+                    e.preventDefault();
+                    rotatePiece(-1, board);
                     break;
                 case " ": 
                     e.preventDefault();
@@ -557,6 +569,7 @@ function startTakeInputs() {
 }
 function startGame() {
     //console.log("game started")
+    clearInterval(gameInterval);
     resetBoard();
     gameInProgress = true;
     resetActivePiece(board);
@@ -564,7 +577,126 @@ function startGame() {
     renderBoard(boardToRender);
     renderExtras();
     gameInterval = setInterval(gameLoop, 1000);
-    startTakeInputs();
+    //startTakeInputs();
 }
+
+function endGame() {
+    gameInProgress = false;
+    clearInterval(gameInterval);
+}
+
+function consoleWrite(str, includePrompt) {
+    if (includePrompt) {
+        consoleLog.textContent += consolePrompt + str + "\n";
+    } else {
+        consoleLog.textContent += str + "\n";
+    }
+}
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        if (!consoleInput.value) return;
+        const input = consoleInput.value.trim().toLowerCase();
+        consoleWrite(input, true);
+        if (gameInProgress) {
+            let validKeyPressed = true;
+            switch (input) {
+                case "left":
+                case "a":
+                    moveActivePiece(board, -1);
+                    break;
+                case "right":
+                case "d":
+                    moveActivePiece(board, 1);
+                    break;
+                case "down":
+                case "s":
+                    moveActivePiece(board, 0);
+                    break;
+                case "up":
+                case "w":
+                case "x":
+                    rotatePiece(1, board);
+                    break;
+                case "z":
+                    rotatePiece(-1, board);
+                    break;
+                case " ": 
+                case "drop":
+                    hardDropActivePiece();
+                    break;
+                case "clear":
+                    consoleLog.textContent = "";
+                    break;
+                case "help":
+                    consoleWrite("Active during games:", false);
+                    consoleWrite("left/a: moves active piece left", false);
+                    consoleWrite("right/d: moves active piece right", false);
+                    consoleWrite("down/s: moves active piece down", false);
+                    consoleWrite("up/w/x: rotates active piece clockwise", false);
+                    consoleWrite("z: rotates active piece counterclockwise", false);
+                    consoleWrite("[space key]/drop: drops active piece", false);
+                    consoleWrite("", false);
+                    consoleWrite("Active outside of games", false)
+                    consoleWrite("start: starts game", false);
+                    consoleWrite("about: about this project", false);
+                    consoleWrite("", false);
+                    consoleWrite("Active anytime", false);
+                    consoleWrite("help: displays this message", false);
+                    consoleWrite("clear: clears the terminal log", false);
+                    break;
+                default:
+                    validKeyPressed = false;
+                    consoleWrite(`${input} was not recognised as the name of a function`);
+                    consoleWrite(`${input} may not be available while a game is in progress`);
+                    consoleWrite(`type "help" for functions available`);
+                    break;
+            }
+            if (validKeyPressed) {
+                createBoardToRender();
+                renderBoard(boardToRender);
+                renderExtras();
+            }
+        } else {
+            switch (input) {
+                case "start":
+                    consoleWrite(`game start!`);
+                    startGame();
+                    break;
+                case "about":
+                    consoleWrite(`TerminalTetris is a project coded by nathany100`);
+                    consoleWrite(`basically just tetris, but in a terminal`);
+                    consoleWrite(`it was made for the TTY hackclub ysws, hosted by cloud (ty btw, w ysws)`);
+                    break;
+                case "clear":
+                    consoleLog.textContent = "";
+                    break;
+                case "help":
+                    consoleWrite("Active during games:", false);
+                    consoleWrite("left/a: moves active piece left", false);
+                    consoleWrite("right/d: moves active piece right", false);
+                    consoleWrite("down/s: moves active piece down", false);
+                    consoleWrite("up/w/x: rotates active piece clockwise", false);
+                    consoleWrite("z: rotates active piece counterclockwise", false);
+                    consoleWrite("[space key]/drop: drops active piece", false);
+                    consoleWrite("", false);
+                    consoleWrite("Active outside of games", false)
+                    consoleWrite("start: starts game", false);
+                    consoleWrite("about: about this project", false);
+                    consoleWrite("", false);
+                    consoleWrite("Active anytime", false);
+                    consoleWrite("help: displays this message", false);
+                    consoleWrite("clear: clears the terminal log", false);
+                    break;
+                default:
+                    consoleWrite(`${input} was not recognised as the name of a function`);
+                    consoleWrite(`${input} may not be available while a game isn't in progress`);
+                    consoleWrite(`type "help" for functions available`);
+                    break;
+            }
+        }
+        consoleInput.value = "";
+    }
+});
 
 startGame();
