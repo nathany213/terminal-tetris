@@ -596,7 +596,10 @@ function consoleWrite(str, includePrompt) {
 document.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
         if (!consoleInput.value) return;
-        const input = consoleInput.value.trim().toLowerCase();
+        let input = consoleInput.value.toLowerCase();
+        if (input !== " ") {
+            input = input.trim();
+        }
         consoleWrite(input, true);
         if (gameInProgress) {
             let validKeyPressed = true;
@@ -621,35 +624,35 @@ document.addEventListener("keydown", (e) => {
                 case "z":
                     rotatePiece(-1, board);
                     break;
+                    break;
                 case " ": 
                 case "drop":
                     hardDropActivePiece();
-                    break;
                 case "clear":
                     consoleLog.textContent = "";
                     break;
                 case "help":
-                    consoleWrite("Active during games:", false);
-                    consoleWrite("left/a: moves active piece left", false);
-                    consoleWrite("right/d: moves active piece right", false);
-                    consoleWrite("down/s: moves active piece down", false);
-                    consoleWrite("up/w/x: rotates active piece clockwise", false);
-                    consoleWrite("z: rotates active piece counterclockwise", false);
-                    consoleWrite("[space key]/drop: drops active piece", false);
+                    consoleWrite("Active during games: \n", false);
+                    consoleWrite("left/a: moves active piece left \n", false);
+                    consoleWrite("right/d: moves active piece right \n", false);
+                    consoleWrite("down/s: moves active piece down \n", false);
+                    consoleWrite("up/w/x: rotates active piece clockwise \n", false);
+                    consoleWrite("z: rotates active piece counterclockwise \n", false);
+                    consoleWrite("[space key]/drop: drops active piece \n", false);
                     consoleWrite("", false);
-                    consoleWrite("Active outside of games", false)
-                    consoleWrite("start: starts game", false);
-                    consoleWrite("about: about this project", false);
+                    consoleWrite("Active outside of games \n", false)
+                    consoleWrite("start: starts game \n", false);
+                    consoleWrite("about: about this project \n", false);
                     consoleWrite("", false);
-                    consoleWrite("Active anytime", false);
-                    consoleWrite("help: displays this message", false);
-                    consoleWrite("clear: clears the terminal log", false);
+                    consoleWrite("Active anytime \n", false);
+                    consoleWrite("help: displays this message \n", false);
+                    consoleWrite("clear: clears the terminal log \n", false);
                     break;
                 default:
                     validKeyPressed = false;
-                    consoleWrite(`${input} was not recognised as the name of a function`);
-                    consoleWrite(`${input} may not be available while a game is in progress`);
-                    consoleWrite(`type "help" for functions available`);
+                    consoleWrite(`${input} was not recognised as the name of a function \n`);
+                    consoleWrite(`${input} may not be available while a game is in progress \n`);
+                    consoleWrite(`type "help" for functions available \n`);
                     break;
             }
             if (validKeyPressed) {
@@ -664,34 +667,34 @@ document.addEventListener("keydown", (e) => {
                     startGame();
                     break;
                 case "about":
-                    consoleWrite(`TerminalTetris is a project coded by nathany100`);
-                    consoleWrite(`basically just tetris, but in a terminal`);
-                    consoleWrite(`it was made for the TTY hackclub ysws, hosted by cloud (ty btw, w ysws)`);
+                    consoleWrite(`TerminalTetris is a project coded by nathany100 \n`);
+                    consoleWrite(`basically just tetris, but in a terminal \n`);
+                    consoleWrite(`it was made for the TTY hackclub ysws, hosted by cloud (ty btw, w ysws) \n`);
                     break;
                 case "clear":
                     consoleLog.textContent = "";
                     break;
                 case "help":
-                    consoleWrite("Active during games:", false);
-                    consoleWrite("left/a: moves active piece left", false);
-                    consoleWrite("right/d: moves active piece right", false);
-                    consoleWrite("down/s: moves active piece down", false);
-                    consoleWrite("up/w/x: rotates active piece clockwise", false);
-                    consoleWrite("z: rotates active piece counterclockwise", false);
-                    consoleWrite("[space key]/drop: drops active piece", false);
+                    consoleWrite("Active during games: \n", false);
+                    consoleWrite("left/a: moves active piece left \n", false);
+                    consoleWrite("right/d: moves active piece right \n", false);
+                    consoleWrite("down/s: moves active piece down \n", false);
+                    consoleWrite("up/w/x: rotates active piece clockwise \n", false);
+                    consoleWrite("z: rotates active piece counterclockwise \n", false);
+                    consoleWrite("[space key]/drop: drops active piece \n", false);
                     consoleWrite("", false);
-                    consoleWrite("Active outside of games", false)
-                    consoleWrite("start: starts game", false);
-                    consoleWrite("about: about this project", false);
+                    consoleWrite("Active outside of games \n", false)
+                    consoleWrite("start: starts game \n", false);
+                    consoleWrite("about: about this project \n", false);
                     consoleWrite("", false);
-                    consoleWrite("Active anytime", false);
-                    consoleWrite("help: displays this message", false);
-                    consoleWrite("clear: clears the terminal log", false);
+                    consoleWrite("Active anytime \n", false);
+                    consoleWrite("help: displays this message \n", false);
+                    consoleWrite("clear: clears the terminal log \n", false);
                     break;
                 default:
-                    consoleWrite(`${input} was not recognised as the name of a function`);
-                    consoleWrite(`${input} may not be available while a game isn't in progress`);
-                    consoleWrite(`type "help" for functions available`);
+                    consoleWrite(`${input} was not recognised as the name of a function \n`);
+                    consoleWrite(`${input} may not be available while a game isn't in progress \n`);
+                    consoleWrite(`type "help" for functions available \n`);
                     break;
             }
         }
