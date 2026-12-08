@@ -698,5 +698,3 @@ document.addEventListener("keydown", (e) => {
         consoleInput.value = "";
     }
 });
-
-startGame();
