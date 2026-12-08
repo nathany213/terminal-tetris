@@ -10,21 +10,20 @@
                 font-size: 16px;
             }
             div {
+                font-family: monospace;
                 display: flex;
                 flex-direction: row;
                 margin: 0;
                 padding: 0;
             }
             input {
+                font-family: monospace;
                 border: none;
                 margin: 0;
                 padding: 0;
                 background-color: black;
                 height: 16px;
                 width: 500px;
-            }
-            #consolePromptTxt {
-                margin-right: 6px;
             }
         </style>
     </head>
@@ -35,7 +34,7 @@
         </div>
         <div id="logTxt"></div>
         <div>
-            <p id="consolePromptTxt"></p>
+            <div id="consolePromptTxt"></div>
             <input type="text" placeholder="type help to list commands" id="consoleInput">
         </div>
     </body>
