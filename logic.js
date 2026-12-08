@@ -593,6 +593,7 @@ function consoleWrite(str, includePrompt) {
     } else {
         consoleLog.textContent += str + "\n";
     }
+    consoleLog.scrollTop = consoleLog.scrollHeight;
 }
 
 document.addEventListener("keydown", (e) => {
