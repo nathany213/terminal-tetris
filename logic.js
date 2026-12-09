@@ -4,13 +4,12 @@ let boardHeight = 20;
 let ghostBlock = true;
 let nextPieceUIWidth = 5;
 let consolePrompt = "nathany100/terminal-tetris> ";
-
+let boardExtrasGap = 15;
+/*
 let terminalTxt = document.getElementById("terminalTxt");
 let extrasTxt = document.getElementById("extrasTxt");
 let consoleInput = document.getElementById("consoleInput");
-let consoleLog = document.getElementById("logTxt");
-let consolePromptTxt = document.getElementById("consolePromptTxt");
-consolePromptTxt.textContent = consolePrompt;
+*/
 let gameInterval = null;
 
 const emptySquare = [
@@ -32,6 +31,16 @@ const colours = [
     "orange",
     "tomato",
     "limegreen",
+];
+const ansiReset = "\x1b[0m";
+const ansiColours = [
+    "\x1b[36m", // cyan
+    "\x1b[33m", // yellow
+    "\x1b[35m", // purpleish
+    "\x1b[34m", // blue
+    "\x1b[38;5;208m", // orange
+    "\x1b[31m", // red
+    "\x1b[32m", // green
 ];
 
 //setup
@@ -128,7 +137,6 @@ let activePiece = {
 //funcs
 function findIn2DArray(item, array) {
     if (!array) {
-        //console.log("no valid array inputted");
         return;
     }
 
@@ -244,7 +252,6 @@ function rotatePiece(rotation, board) {
                     newRow =  pivotRow + dCol;
                     newCol = pivotCol - dRow;
                 } else {
-                    //console.log("invalie rotation input");
                     return piece;
                 }
 
@@ -337,9 +344,7 @@ function clearFullRows(board) {
         if (!board[row].includes(0)) {
             rowsToClear.push(row);
         }
-        console.log(board[row]);
     }
-    console.log(rowsToClear);
     const newEmptyRow = [];
     for (let col = 0; col < board[0].length; col++) {
         newEmptyRow.push(0);
@@ -386,17 +391,17 @@ function renderBoard(boardToRender) {
             if (currentPart === 0) {
                 formattedBoard[row].push(emptySquare);
             } else if (currentPart < 0) {
-                colour = colours[-currentPart - 1];
+                colour = ansiColours[-currentPart - 1];
                 let colouredPart = [];
                 for (let i = 0; i < occupiedSquare.length; i++) {
-                    colouredPart.push(`<span style="color: ${colour};">${occupiedSquare[i]}</span>`);
+                    colouredPart.push(`${colour}${occupiedSquare[i]}${ansiReset}`);
                 }
                 formattedBoard[row].push(colouredPart);    
             } else if (currentPart === 1 || currentPart === 2) {
-                colour = colours[pieces.indexOf(activePiece.piece)];
+                colour = ansiColours[pieces.indexOf(activePiece.piece)];
                 let colouredPart = [];
                 for (let i = 0; i < occupiedSquare.length; i++) {
-                    colouredPart.push(`<span style="color: ${colour};">${occupiedSquare[i]}</span>`);
+                    colouredPart.push(`${colour}${occupiedSquare[i]}${ansiReset}`);
                 }
                 formattedBoard[row].push(colouredPart);    
             }
@@ -420,21 +425,8 @@ function renderBoard(boardToRender) {
     formattedRow.push("╝");
     temp.push(formattedRow.join(""));
 
-    renderedBoard = temp.join("\n");
-    terminalTxt.innerHTML = renderedBoard;
-    /* what its meant to look like
-    [full array
-        [row
-            ["",""], ["",""], ["",""]
-        ]
-        [row
-            ["",""], ["",""], ["",""], 
-        ]
-        [row
-            ["",""], ["",""], ["",""], 
-        ]
-    ]*/
-    
+    renderedBoard = temp;
+    return renderedBoard;
 }
 
 function renderExtras() {
@@ -460,10 +452,10 @@ function renderExtras() {
                         tempRow.push(emptySquare);
                     } else if (currentPart === 1 || currentPart === 2) {
                         let piece = futurePieces[futurePiecesIndex];
-                        let colour = colours[pieceArrays.indexOf(piece)];
+                        let colour = ansiColours[pieceArrays.indexOf(piece)]
                         let colouredPart = [];
                         for (let i = 0; i < occupiedSquare.length; i++) {
-                            colouredPart.push(`<span style="color: ${colour};">${occupiedSquare[i]}</span>`);
+                            colouredPart.push(`${colour}${occupiedSquare[i]}${ansiReset}`);
                         }
                         tempRow.push(colouredPart);
                     }
@@ -491,8 +483,52 @@ function renderExtras() {
     formattedRow.push("╝");
     temp.push(formattedRow.join(""));
 
-    renderedExtras = temp.join("\n");
-    extrasTxt.innerHTML = renderedExtras;
+    renderedExtras = temp;
+    return renderedExtras;
+}
+
+function arrangeUI(board, extras) {
+    let temp = [];
+    let gapStr = [];
+    for (let gap = 0; gap < boardExtrasGap; gap++) {
+        gapStr.push(" ");
+    }
+    gapStr = gapStr.join("");
+    if (board.length >= extras.length) {
+        for (let i = 0; i < board.length; i++) {
+            let row = [];
+            if (i >= extras.length) {
+                row.push(board[i]);
+            } else {
+                row.push(board[i]);
+                row.push(gapStr)
+                row.push(extras[i]);
+            }
+            row = row.join("");
+            temp.push(row);
+        }
+    } else {
+        let boardGap = [];
+        for (let i = 0; i < board[0].length; i++) {
+            boardGap.push(" ");
+        }
+        boardGap = boardGap.join("");
+        for (let i = 0; i < extras.length; i++) {
+            let row = [];
+            if (i >= board.length) {
+                row.push(boardGap);
+                row.push(gapStr);
+                row.push(extras[i]);
+            } else {
+                row.push(board[i]);
+                row.push(gapStr)
+                row.push(extras[i]);
+            }
+            row = row.join("");
+            temp.push(row);
+        }
+    }
+    process.stdout.write(temp);
 }
 
 
@@ -511,75 +547,19 @@ function gameLoop() {
     createBoardToRender();
     renderBoard(boardToRender);
     renderExtras();
-    //console.log("gameloop happened")
     if (!gameInProgress) {
         clearInterval(gameInterval);
     }
 }
-function startTakeInputs() {
-    document.addEventListener("keydown", (e) => {
-        if (gameInProgress) {
-            let validKeyPressed = true;
-            switch (e.key) {
-                case "ArrowLeft":
-                case "a":
-                case "A":
-                    e.preventDefault();
-                    moveActivePiece(board, -1);
-                    break;
-                case "ArrowRight":
-                case "d":
-                case "D":
-                    e.preventDefault();
-                    moveActivePiece(board, 1);
-                    break;
-                case "ArrowDown":
-                case "s":
-                case "S":
-                    e.preventDefault();
-                    moveActivePiece(board, 0);
-                    break;
-                case "ArrowUp":
-                case "w":
-                case "W":
-                case "x":
-                case "X":
-                    e.preventDefault();
-                    rotatePiece(1, board);
-                    break;
-                case "z":
-                case "Z":
-                    e.preventDefault();
-                    rotatePiece(-1, board);
-                    break;
-                case " ": 
-                    e.preventDefault();
-                    hardDropActivePiece();
-                    break;
-                default:
-                    validKeyPressed = false;
-                    break;
-            }
-            if (validKeyPressed) {
-                createBoardToRender();
-                renderBoard(boardToRender);
-                renderExtras();
-                //console.log("tookinput")
-            }
-        }   
-    })
-}
+
 function startGame() {
-    //console.log("game started")
     clearInterval(gameInterval);
     resetBoard();
     gameInProgress = true;
     resetActivePiece(board);
     createBoardToRender();
-    renderBoard(boardToRender);
-    renderExtras();
+    arrangeUI(renderBoard(boardToRender), renderExtras());
     gameInterval = setInterval(gameLoop, 1000);
-    //startTakeInputs();
 }
 
 function endGame() {
@@ -589,11 +569,10 @@ function endGame() {
 
 function consoleWrite(str, includePrompt) {
     if (includePrompt) {
-        consoleLog.textContent += consolePrompt + str + "\n";
+        process.stdout.write(consolePrompt + str + "\n");
     } else {
-        consoleLog.textContent += str + "\n";
+        process.stdout.write(str + "\n");
     }
-    consoleLog.scrollTop = consoleLog.scrollHeight;
 }
 
 document.addEventListener("keydown", (e) => {
@@ -632,7 +611,8 @@ document.addEventListener("keydown", (e) => {
                     hardDropActivePiece();
                     break;
                 case "clear":
-                    consoleLog.textContent = "";
+                    console.clear();
+
                     break;
                 case "help":
                     consoleWrite("Active during games:", false);
@@ -675,7 +655,7 @@ document.addEventListener("keydown", (e) => {
                     consoleWrite(`it was made for the TTY hackclub ysws, hosted by cloud (ty btw, w ysws)`);
                     break;
                 case "clear":
-                    consoleLog.textContent = "";
+                    console.clear();
                     break;
                 case "help":
                     consoleWrite("Active during games:", false);
@@ -701,6 +681,5 @@ document.addEventListener("keydown", (e) => {
                     break;
             }
         }
-        consoleInput.value = "";
     }
 });
