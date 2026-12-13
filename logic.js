@@ -600,6 +600,7 @@ function inputLogic(rawInput) {
     let validInput = true;
     switch (input) {
         case "clear":
+        case "c":
             console.clear();
             if (gameInProgress) {
                 createBoardToRender();
@@ -607,6 +608,7 @@ function inputLogic(rawInput) {
             }
             break;
         case "help":
+        case "h":
             consoleWrite("Active during games:", false);
             consoleWrite("left/a: moves active piece left", false);
             consoleWrite("right/d: moves active piece right", false);
