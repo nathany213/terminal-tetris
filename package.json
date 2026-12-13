@@ -1,8 +1,9 @@
 {
   "name": "terminal-tetris",
-  "module": "index.ts",
+  "module": "logic.js",
   "type": "module",
   "private": true,
+  "start": "bun run logic.js",
   "scripts": {
     "typecheck": "bun check"
   },
@@ -11,10 +12,5 @@
   },
   "peerDependencies": {
     "typescript": "^7"
-  },
-  "dependencies": {
-    "@opentui/core": "^0.9.12",
-    "@opentui/react": "^0.9.12",
-    "react": "^19.3.1"
   }
 }
