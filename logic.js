@@ -11,13 +11,11 @@ let rawInputInGame = true;
 let gameInterval = null;
 
 const emptySquare = [
-    "     ",
-    "     "
+    "   "
 ]
 
 const occupiedSquare = [
-    "|‾‾‾|",
-    "|___|"
+    "[ ]"
 ]
 
 let colour = "cyan";
@@ -50,7 +48,7 @@ let board = [];
 let boardToRender = [];
 let formattedBoard = [];
 let renderedBoard = "";
-let lineBuffer = "";
+let lastLine = "";
 //0 is empty
 //1 is occupied by falling block
 //2 is occupied by falling block (pivot point)
@@ -535,7 +533,10 @@ function arrangeUI(board, extras) {
             temp.push(row);
         }
     }
+    readline.cursorTo(process.stdout, 0, 0);
+    readline.clearScreenDown(process.stdout);
     process.stdout.write(temp.join("\n") + "\n");
+    consoleWrite(lastLine, true);
 }
 
 
@@ -711,6 +712,7 @@ process.stdin.on("keypress", (str, key) => {
         process.exit(0);
     }
     if (gameInProgress && rawInputInGame) {
+        lastLine = str;
         inputLogic(key);
     }
 });
@@ -719,6 +721,7 @@ let rl = readline.createInterface({input: process.stdin, output: process.stdout,
 rl.on("line", (line) => { 
     if (gameInProgress && rawInputInGame) return;
     inputLogic(line);
+    lastLine = line;
     rl.prompt();
 })
 rl.on("SIGINT", () => { //ctrlc
