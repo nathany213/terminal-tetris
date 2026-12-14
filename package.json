@@ -3,9 +3,9 @@
   "module": "logic.js",
   "type": "module",
   "private": true,
-  "start": "bun run logic.js",
   "scripts": {
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "start": "bun run logic.js"
   },
   "devDependencies": {
     "@types/bun": "latest"
